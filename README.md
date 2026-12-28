@@ -12,3 +12,5 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+Set `NEXT_PUBLIC_SITE_URL` to the public site origin (for example `https://example.com`) so canonical, Open Graph, sitemap, and robots URLs stay absolute in production.

@@ -1,7 +1,13 @@
 {
   "meta": {
     "title": "SkyCast | Weather Forecast",
-    "description": "Current, hourly, and 7-day weather forecasts plus air quality for cities around the world."
+    "description": "Current, hourly, and 7-day weather forecasts plus air quality for cities around the world.",
+    "keywords": "weather forecast, weather, air quality, hourly forecast, 7-day forecast, SkyCast",
+    "ogTitle": "Weather forecasts for every city",
+    "ogSubtitle": "Live conditions, the next 24 hours, a 7-day outlook, and air quality",
+    "cityTitle": "{city} weather",
+    "cityDescription": "Current, hourly, and 7-day weather forecast and air quality for {city}.",
+    "notFoundTitle": "Page not found"
   },
   "common": {
     "brand": "SkyCast",
@@ -76,6 +82,8 @@
     "sunrise": "Sunrise",
     "sunset": "Sunset",
     "unavailable": "Unavailable",
+    "designedBy": "Designed and developed by",
+    "designer": "Alireza Chizari",
     "source": "Weather data by",
     "units": {
       "kmh": "{value} km/h",

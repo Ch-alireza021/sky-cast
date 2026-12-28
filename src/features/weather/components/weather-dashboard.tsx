@@ -238,16 +238,29 @@ export function WeatherDashboard() {
         )}
       </main>
 
-      <footer className="py-2 text-center text-sm text-muted">
-        {t("source")}{" "}
-        <a
-          href="https://open-meteo.com/"
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium text-accent underline-offset-4 hover:underline"
-        >
-          Open-Meteo
-        </a>
+      <footer className="flex flex-col items-center gap-1 py-2 text-center text-sm text-muted">
+        <p>
+          {t("designedBy")}{" "}
+          <a
+            href="https://www.linkedin.com/in/alireza-chizari-097aab44b/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-accent underline-offset-4 hover:underline"
+          >
+            {t("designer")}
+          </a>
+        </p>
+        <p className="text-xs">
+          {t("source")}{" "}
+          <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-accent underline-offset-4 hover:underline"
+          >
+            Open-Meteo
+          </a>
+        </p>
       </footer>
     </div>
     </>

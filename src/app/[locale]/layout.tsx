@@ -3,8 +3,10 @@ import { Manrope, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/json-ld";
 import { ThemeSync } from "@/features/theme/theme-sync";
 import { routing } from "@/i18n/routing";
+import { buildLocaleMetadata, websiteJsonLd } from "@/lib/seo";
 import "../globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -27,6 +29,7 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#eef4fb" },
     { media: "(prefers-color-scheme: dark)", color: "#0a1220" },
   ],
+  colorScheme: "light dark",
 };
 
 export async function generateMetadata({
@@ -34,12 +37,7 @@ export async function generateMetadata({
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  const t = await getTranslations({ locale, namespace: "meta" });
-  return {
-    title: t("title"),
-    description: t("description"),
-    alternates: { languages: { fa: "/fa", en: "/en" } },
-  };
+  return buildLocaleMetadata({ locale });
 }
 
 export default async function RootLayout({
@@ -48,6 +46,7 @@ export default async function RootLayout({
 }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const t = await getTranslations({ locale, namespace: "meta" });
 
   return (
     <html
@@ -57,6 +56,7 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="antialiased">
+        <JsonLd data={websiteJsonLd(locale, t("description"))} />
         <ThemeSync locale={locale} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
