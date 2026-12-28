@@ -1,12 +1,31 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import {
+  MapPin,
+  Shirt,
+  Smile,
+  Snowflake,
+  Sun,
+  Umbrella,
+  Wind,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { dailyAdvice, type AdviceKey } from "./advice";
 import { ConditionIcon } from "./condition-icon";
 import { getCondition, type Sky } from "./conditions";
 import type { WeatherFormat } from "./format";
 import type { WeatherReport } from "./types";
+
+const adviceIcons: Record<AdviceKey, LucideIcon> = {
+  umbrella: Umbrella,
+  snow: Snowflake,
+  sunscreen: Sun,
+  coat: Shirt,
+  wind: Wind,
+  pleasant: Smile,
+};
 
 const daySkies: Record<Sky, string> = {
   clear: "from-sky-700 via-blue-700 to-indigo-800",
@@ -39,10 +58,13 @@ export function CurrentWeather({
 }) {
   const t = useTranslations("weather");
   const tc = useTranslations("conditions");
+  const ta = useTranslations("advice");
   const { current, daily } = report;
   const condition = getCondition(current.code, current.isDay);
   const sky = (current.isDay ? daySkies : nightSkies)[condition.sky];
   const today = daily[0];
+  const advice = dailyAdvice(report);
+  const AdviceIcon = adviceIcons[advice];
 
   return (
     <section
@@ -72,6 +94,10 @@ export function CurrentWeather({
             {format.temp(current.temperature)}
           </p>
           <p className="mt-4 text-xl font-semibold">{tc(condition.key)}</p>
+          <p className="mt-3 flex items-center gap-2 text-sm text-white/95">
+            <AdviceIcon className="size-4 shrink-0" aria-hidden="true" />
+            {ta(advice)}
+          </p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/90">
             <span>{t("feelsLike", { temp: format.temp(current.feelsLike) })}</span>
             {today && (

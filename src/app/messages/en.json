@@ -106,6 +106,14 @@
     "saveLabel": "Save",
     "savedLabel": "Saved"
   },
+  "advice": {
+    "umbrella": "Take an umbrella; rain is likely today.",
+    "snow": "Dress warmly; surfaces may be slippery.",
+    "sunscreen": "Use sunscreen; the UV index is high.",
+    "coat": "Bring a coat; it feels cold.",
+    "wind": "It's windy; watch loose items.",
+    "pleasant": "Nice weather to be outside."
+  },
   "conditions": {
     "clear": "Clear sky",
     "mainlyClear": "Mostly clear",
