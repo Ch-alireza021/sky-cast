@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "SkyCast | Weather Forecast",
+    "description": "Current, hourly, and 7-day weather forecasts plus air quality for cities around the world."
+  },
+  "common": {
+    "brand": "SkyCast",
+    "toggleTheme": "Toggle theme",
+    "toggleLanguage": "Change language",
+    "notFound": "Page not found",
+    "backHome": "Back to home"
+  }
+}
