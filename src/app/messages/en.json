@@ -9,5 +9,119 @@
     "toggleLanguage": "Change language",
     "notFound": "Page not found",
     "backHome": "Back to home"
+  },
+  "search": {
+    "label": "Search for a city",
+    "placeholder": "Search for a city",
+    "loading": "Searching…",
+    "empty": "No cities found for “{query}”.",
+    "error": "Search is unavailable right now.",
+    "clear": "Clear search"
+  },
+  "location": {
+    "use": "Use my location",
+    "current": "Current location",
+    "locating": "Finding your location…",
+    "denied": "Location access was denied. Allow it in your browser settings or search for a city.",
+    "unavailable": "Your location could not be determined. Try searching for a city.",
+    "dismiss": "Dismiss"
+  },
+  "weather": {
+    "unit": "Switch temperature unit to {unit}",
+    "loading": "Loading forecast…",
+    "errorTitle": "Couldn't load the forecast",
+    "errorBody": "The weather service didn't respond. Check your connection and try again.",
+    "retry": "Try again",
+    "refresh": "Refresh forecast",
+    "updated": "Updated {time}",
+    "feelsLike": "Feels like {temp}",
+    "high": "High {temp}",
+    "low": "Low {temp}",
+    "hourly": "Next 24 hours",
+    "now": "Now",
+    "daily": "7-day forecast",
+    "today": "Today",
+    "rainChance": "{value} chance of rain",
+    "details": "Weather details",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "gusts": "Gusts up to {value}",
+    "pressure": "Pressure",
+    "visibility": "Visibility",
+    "uv": "UV index",
+    "uvMax": "Today's peak {value}",
+    "precipitation": "Precipitation",
+    "cloudCover": "Cloud cover",
+    "sun": "Sunrise and sunset",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "unavailable": "Unavailable",
+    "source": "Weather data by",
+    "units": {
+      "kmh": "{value} km/h",
+      "mph": "{value} mph",
+      "hpa": "{value} hPa",
+      "km": "{value} km",
+      "mi": "{value} mi",
+      "mm": "{value} mm",
+      "in": "{value} in",
+      "ugm3": "{value} µg/m³"
+    },
+    "uvLevels": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "veryHigh": "Very high",
+      "extreme": "Extreme"
+    },
+    "directions": {
+      "n": "North",
+      "ne": "Northeast",
+      "e": "East",
+      "se": "Southeast",
+      "s": "South",
+      "sw": "Southwest",
+      "w": "West",
+      "nw": "Northwest"
+    }
+  },
+  "air": {
+    "title": "Air quality",
+    "unavailable": "Air quality data isn't available for this location.",
+    "levels": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "sensitive": "Unhealthy for sensitive groups",
+      "unhealthy": "Unhealthy",
+      "veryUnhealthy": "Very unhealthy",
+      "hazardous": "Hazardous"
+    }
+  },
+  "saved": {
+    "title": "Saved cities",
+    "empty": "Save a city with the star button to find it here.",
+    "save": "Save {city}",
+    "remove": "Remove {city} from saved cities",
+    "saveLabel": "Save",
+    "savedLabel": "Saved"
+  },
+  "conditions": {
+    "clear": "Clear sky",
+    "mainlyClear": "Mostly clear",
+    "partlyCloudy": "Partly cloudy",
+    "overcast": "Overcast",
+    "fog": "Fog",
+    "drizzle": "Drizzle",
+    "freezingDrizzle": "Freezing drizzle",
+    "rain": "Rain",
+    "heavyRain": "Heavy rain",
+    "freezingRain": "Freezing rain",
+    "snow": "Snow",
+    "heavySnow": "Heavy snow",
+    "showers": "Rain showers",
+    "snowShowers": "Snow showers",
+    "thunderstorm": "Thunderstorm",
+    "hailstorm": "Thunderstorm with hail",
+    "unknown": "Unknown"
   }
 }
