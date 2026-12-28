@@ -99,7 +99,7 @@ export function WeatherDashboard() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 text-lg font-bold">
+        <div className="flex items-center gap-2 text-base font-bold sm:text-lg">
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-fg">
             <CloudSun className="size-6" aria-hidden="true" />
           </span>
@@ -122,7 +122,7 @@ export function WeatherDashboard() {
             )}
           </button>
         </div>
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => updatePreferences((current) => ({ ...current, unit: nextUnit }))}

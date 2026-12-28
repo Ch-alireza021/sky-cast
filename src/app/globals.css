@@ -61,6 +61,14 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+[lang="fa"] {
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif;
+}
+
+[lang="en"] {
+  font-family: var(--font-manrope), var(--font-vazirmatn), sans-serif;
+}
+
 @layer base {
   :focus-visible {
     outline: 2px solid var(--accent);

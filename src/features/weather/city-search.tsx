@@ -124,7 +124,7 @@ export function CitySearch({
         hidden={!expanded}
         className="card absolute inset-x-0 top-full z-30 mt-2 overflow-hidden p-1.5"
       >
-        {!settled ? (
+        {!expanded ? null : !settled ? (
           <p role="status" className="flex items-center gap-2 px-3 py-2.5 text-sm text-muted">
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
             {t("loading")}
