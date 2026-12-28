@@ -39,6 +39,8 @@
     "low": "Low {temp}",
     "hourly": "Next 24 hours",
     "chart": "Temperature over the next 24 hours, from {low} to {high}",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
     "now": "Now",
     "daily": "7-day forecast",
     "today": "Today",

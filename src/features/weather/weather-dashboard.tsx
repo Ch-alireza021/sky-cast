@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Check,
   CloudSun,
+  Link2,
   LoaderCircle,
   LocateFixed,
   RefreshCw,
@@ -10,13 +12,15 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Locale } from "@/i18n/routing";
 import { AirQuality } from "./air-quality";
+import { Atmosphere } from "./atmosphere";
 import { CitySearch } from "./city-search";
 import { reverseGeocode } from "./client";
+import { getCondition } from "./conditions";
 import { CurrentWeather } from "./current-weather";
 import { DailyForecast } from "./daily-forecast";
 import { useWeatherFormat } from "./format";
@@ -26,6 +30,7 @@ import { updatePreferences, usePreferences } from "./preferences";
 import { SavedCities } from "./saved-cities";
 import type { Place } from "./types";
 import { useLocalizedPlaces } from "./use-localized-places";
+import { useSharedPlace } from "./use-shared-place";
 import { useWeather } from "./use-weather";
 import { WeatherDetails } from "./weather-details";
 
@@ -52,6 +57,7 @@ export function WeatherDashboard() {
   const ts = useTranslations("saved");
   const preferences = usePreferences();
   useLocalizedPlaces(preferences, locale);
+  useSharedPlace(preferences, locale);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<"denied" | "unavailable" | null>(
     null,
@@ -63,7 +69,12 @@ export function WeatherDashboard() {
   const { report, loading, error, reload } = useWeather(place);
   const format = useWeatherFormat(unit, report?.timezone);
 
-  const nameOf = (item: Place) => item.name || tl("current");
+  const nameOf = (item: Place) =>
+    item.name ||
+    (item.id == null
+      ? tl("current")
+      : `${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}`);
+  const sky = report ? getCondition(report.current.code, report.current.isDay).sky : null;
   const isSaved = !!place && saved.some((item) => placeKey(item) === placeKey(place));
   const nextUnit = unit === "celsius" ? "fahrenheit" : "celsius";
   const unitLabel = t("unit", { unit: nextUnit === "celsius" ? "°C" : "°F" });
@@ -97,6 +108,8 @@ export function WeatherDashboard() {
   };
 
   return (
+    <>
+      {sky && report && <Atmosphere sky={sky} isDay={report.current.isDay} />}
     <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 text-base font-bold sm:text-lg">
@@ -169,6 +182,7 @@ export function WeatherDashboard() {
               format={format}
               actions={
                 <>
+                <CopyLinkButton />
                 <button
                   type="button"
                   onClick={() => (isSaved ? removePlace(place) : savePlace(place))}
@@ -230,6 +244,50 @@ export function WeatherDashboard() {
         </a>
       </footer>
     </div>
+    </>
+  );
+}
+
+const noClipboardSubscribe = () => () => {};
+const clipboardAvailable = () => typeof navigator.clipboard?.writeText === "function";
+const clipboardUnavailable = () => false;
+
+function CopyLinkButton() {
+  const t = useTranslations("weather");
+  const canCopy = useSyncExternalStore(
+    noClipboardSubscribe,
+    clipboardAvailable,
+    clipboardUnavailable,
+  );
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  if (!canCopy) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard.writeText(window.location.href).then(
+          () => setCopied(true),
+          () => {},
+        );
+      }}
+      aria-label={copied ? t("copied") : t("copyLink")}
+      title={copied ? t("copied") : t("copyLink")}
+      className={heroButton}
+    >
+      {copied ? (
+        <Check className="size-4" aria-hidden="true" />
+      ) : (
+        <Link2 className="size-4" aria-hidden="true" />
+      )}
+    </button>
   );
 }
 
