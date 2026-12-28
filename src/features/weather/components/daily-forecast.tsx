@@ -3,6 +3,7 @@
 import { CalendarDays } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConditionIcon } from "./condition-icon";
+import { DailyRangeHelp } from "./daily-range-help";
 import { dailyRangeBar, dailyRangeScale } from "../model/daily-range";
 import type { WeatherFormat } from "../hooks/format";
 import { Section } from "./section";
@@ -19,7 +20,7 @@ export function DailyForecast({
   const scale = dailyRangeScale(days);
 
   return (
-    <Section title={t("daily")} icon={CalendarDays}>
+    <Section title={t("daily")} icon={CalendarDays} action={<DailyRangeHelp />}>
       <ol className="divide-y divide-line">
         {days.map((day, index) => {
           const chance = day.precipitationChance ?? 0;
@@ -43,7 +44,13 @@ export function DailyForecast({
               >
                 {chance >= 10 ? format.percent(chance) : ""}
               </span>
-              <div className="flex items-center gap-2 text-sm">
+              <div
+                className="flex items-center gap-2 text-sm"
+                aria-label={t("dailyRange", {
+                  min: format.temp(day.min),
+                  max: format.temp(day.max),
+                })}
+              >
                 <span className="w-9 text-end text-muted">{format.temp(day.min)}</span>
                 <div
                   className="relative h-1.5 flex-1 rounded-full bg-surface-muted"

@@ -117,6 +117,24 @@ body {
   scrollbar-color: var(--line) transparent;
 }
 
+.help-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 0;
+}
+
+.help-dialog::backdrop {
+  background: rgb(15 30 51 / 50%);
+}
+
+html.dark .help-dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+}
+
 .atmosphere {
   --sky-glow: transparent;
 }
