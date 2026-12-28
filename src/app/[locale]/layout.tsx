@@ -3,7 +3,7 @@ import { Manrope, Vazirmatn } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { ThemeSync } from "@/components/theme-sync";
+import { ThemeSync } from "@/features/theme/theme-sync";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 

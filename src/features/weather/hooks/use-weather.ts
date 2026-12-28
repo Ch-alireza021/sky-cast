@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchWeather } from "./client";
-import { placeKey } from "./places";
-import type { Place, WeatherReport } from "./types";
+import { fetchWeather } from "../api/client";
+import { placeKey } from "../model/places";
+import type { Place, WeatherReport } from "../model/types";
 
 type Result = { key: string; attempt: number; report: WeatherReport | null };
 

@@ -3,9 +3,11 @@
 import { CalendarDays } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConditionIcon } from "./condition-icon";
-import type { WeatherFormat } from "./format";
+import { DailyRangeHelp } from "./daily-range-help";
+import { dailyRangeBar, dailyRangeScale } from "../model/daily-range";
+import type { WeatherFormat } from "../hooks/format";
 import { Section } from "./section";
-import type { DailyForecast as Day } from "./types";
+import type { DailyForecast as Day } from "../model/types";
 
 export function DailyForecast({
   days,
@@ -15,12 +17,10 @@ export function DailyForecast({
   format: WeatherFormat;
 }) {
   const t = useTranslations("weather");
-  const low = Math.min(...days.map((day) => day.min));
-  const high = Math.max(...days.map((day) => day.max));
-  const span = Math.max(high - low, 1);
+  const scale = dailyRangeScale(days);
 
   return (
-    <Section title={t("daily")} icon={CalendarDays}>
+    <Section title={t("daily")} icon={CalendarDays} action={<DailyRangeHelp />}>
       <ol className="divide-y divide-line">
         {days.map((day, index) => {
           const chance = day.precipitationChance ?? 0;
@@ -44,7 +44,13 @@ export function DailyForecast({
               >
                 {chance >= 10 ? format.percent(chance) : ""}
               </span>
-              <div className="flex items-center gap-2 text-sm">
+              <div
+                className="flex items-center gap-2 text-sm"
+                aria-label={t("dailyRange", {
+                  min: format.temp(day.min),
+                  max: format.temp(day.max),
+                })}
+              >
                 <span className="w-9 text-end text-muted">{format.temp(day.min)}</span>
                 <div
                   className="relative h-1.5 flex-1 rounded-full bg-surface-muted"
@@ -52,10 +58,7 @@ export function DailyForecast({
                 >
                   <div
                     className="absolute inset-y-0 min-w-1.5 rounded-full bg-linear-to-r from-sky-400 to-amber-400 rtl:bg-linear-to-l"
-                    style={{
-                      insetInlineStart: `${((day.min - low) / span) * 100}%`,
-                      width: `${((day.max - day.min) / span) * 100}%`,
-                    }}
+                    style={dailyRangeBar(day, scale)}
                   />
                 </div>
                 <span className="w-9 font-semibold">{format.temp(day.max)}</span>

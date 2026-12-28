@@ -1,5 +1,10 @@
-import { WeatherDashboard } from "@/features/weather/weather-dashboard";
+import { Suspense } from "react";
+import { WeatherDashboard } from "@/features/weather";
 
 export default function HomePage() {
-  return <WeatherDashboard />;
+  return (
+    <Suspense fallback={null}>
+      <WeatherDashboard />
+    </Suspense>
+  );
 }

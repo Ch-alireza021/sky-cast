@@ -3,9 +3,62 @@
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConditionIcon } from "./condition-icon";
-import type { WeatherFormat } from "./format";
+import type { WeatherFormat } from "../hooks/format";
+import { buildHourlyChart, hourlyTemperatureRange } from "../model/hourly-chart";
 import { Section } from "./section";
-import type { WeatherReport } from "./types";
+import type { WeatherReport } from "../model/types";
+
+function TemperatureChart({
+  hours,
+  nowTemperature,
+  label,
+}: {
+  hours: WeatherReport["hourly"];
+  nowTemperature: number;
+  label: string;
+}) {
+  const chart = buildHourlyChart(hours, nowTemperature);
+  if (!chart) return null;
+
+  return (
+    <svg
+      viewBox={chart.viewBox}
+      preserveAspectRatio="none"
+      className="mb-4 h-16 w-full text-accent"
+      role="img"
+      aria-label={label}
+    >
+      {chart.rainMarks.map((mark) => (
+        <rect
+          key={mark.time}
+          x={mark.x}
+          y={86}
+          width={1}
+          height={6}
+          className="fill-sky-400/55"
+        />
+      ))}
+      <polyline
+        points={chart.points}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      <line
+        x1={chart.nowX}
+        x2={chart.nowX}
+        y1={chart.nowY - 7}
+        y2={chart.nowY + 7}
+        stroke="currentColor"
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
 
 export function HourlyForecast({
   report,
@@ -16,9 +69,15 @@ export function HourlyForecast({
 }) {
   const t = useTranslations("weather");
   const { current } = report;
+  const { low, high } = hourlyTemperatureRange(report.hourly, current.temperature);
 
   return (
     <Section title={t("hourly")} icon={Clock}>
+      <TemperatureChart
+        hours={report.hourly}
+        nowTemperature={current.temperature}
+        label={t("chart", { low: format.temp(low), high: format.temp(high) })}
+      />
       <ol
         className="scroll-row flex gap-2 overflow-x-auto pb-2"
         tabIndex={0}

@@ -2,18 +2,22 @@
 
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
+
+const subscribe = () => () => {};
+const clientSearch = () => window.location.search;
+const serverSearch = () => "";
 
 export function LanguageSwitcher() {
   const locale = useLocale();
   const t = useTranslations("common");
-  const pathname = usePathname();
   const nextLocale = locale === "fa" ? "en" : "fa";
+  const search = useSyncExternalStore(subscribe, clientSearch, serverSearch);
 
   return (
     <Link
-      href={pathname}
-      locale={nextLocale}
+      href={`/${nextLocale}${search}`}
       hrefLang={nextLocale}
       className="control"
       title={t("toggleLanguage")}

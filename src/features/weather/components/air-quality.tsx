@@ -2,10 +2,10 @@
 
 import { Leaf } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { aqiLevel, aqiLevels } from "./conditions";
-import type { WeatherFormat } from "./format";
+import { aqiLevel, aqiLevels } from "../model/conditions";
+import type { WeatherFormat } from "../hooks/format";
 import { Section } from "./section";
-import type { AirQuality as Air } from "./types";
+import type { AirQuality as Air } from "../model/types";
 
 export function AirQuality({
   air,

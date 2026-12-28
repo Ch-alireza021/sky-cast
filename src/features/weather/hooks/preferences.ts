@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { Place, TemperatureUnit } from "./types";
+import type { Place, TemperatureUnit } from "../model/types";
 
 export type Preferences = {
   selected: Place | null;

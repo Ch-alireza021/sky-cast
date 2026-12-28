@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import type { TemperatureUnit } from "./types";
+import type { TemperatureUnit } from "../model/types";
 
 export function useWeatherFormat(unit: TemperatureUnit, timezone = "UTC") {
   const locale = useLocale();

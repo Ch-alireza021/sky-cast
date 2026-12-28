@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/routing";
-import type { Place, WeatherReport } from "./types";
+import type { Place, WeatherReport } from "../model/types";
 
 async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
@@ -54,14 +54,35 @@ export async function reverseGeocode(
   }
 }
 
+async function placeById(id: number, locale: Locale, signal?: AbortSignal) {
+  const { place } = await request<{ place: Place }>(
+    `/api/search?id=${id}&locale=${locale}`,
+    signal,
+  );
+  return place;
+}
+
 export async function localizePlace(place: Place, locale: Locale, signal?: AbortSignal) {
   if (place.locale === locale) return place;
   if (place.id === null) {
     return reverseGeocode(place.latitude, place.longitude, locale, signal);
   }
-  const { place: localized } = await request<{ place: Place }>(
-    `/api/search?id=${place.id}&locale=${locale}`,
-    signal,
-  );
-  return localized;
+  return placeById(place.id, locale, signal);
+}
+
+/** Fills in a shared place's name. Keeps the link's coordinates. */
+export async function resolveSharedPlace(place: Place, locale: Locale, signal?: AbortSignal) {
+  if (place.name && place.locale === locale) return place;
+
+  try {
+    if (place.id != null) {
+      const localized = await placeById(place.id, locale, signal);
+      return { ...localized, latitude: place.latitude, longitude: place.longitude };
+    }
+    if (!place.name) return reverseGeocode(place.latitude, place.longitude, locale, signal);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+  }
+
+  return { ...place, locale };
 }

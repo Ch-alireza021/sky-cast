@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Check,
   CloudSun,
+  Link2,
   LoaderCircle,
   LocateFixed,
   RefreshCw,
@@ -10,23 +12,34 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { LanguageSwitcher } from "@/components/language-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { LanguageSwitcher } from "@/features/locale/language-switcher";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
 import type { Locale } from "@/i18n/routing";
 import { AirQuality } from "./air-quality";
+import { Atmosphere } from "./atmosphere";
 import { CitySearch } from "./city-search";
-import { reverseGeocode } from "./client";
+import {
+  clipboardAvailable,
+  clipboardUnavailable,
+  copyCurrentLink,
+  noClipboardSubscribe,
+} from "../model/clipboard";
+import { reverseGeocode } from "../api/client";
+import { getCondition } from "../model/conditions";
+import { skyTheme } from "../model/sky-theme";
 import { CurrentWeather } from "./current-weather";
 import { DailyForecast } from "./daily-forecast";
-import { useWeatherFormat } from "./format";
+import { useWeatherFormat } from "../hooks/format";
 import { HourlyForecast } from "./hourly-forecast";
-import { defaultPlace, placeKey, placeSubtitle } from "./places";
-import { updatePreferences, usePreferences } from "./preferences";
+import { placeLabel } from "../model/place-label";
+import { defaultPlace, placeKey, placeSubtitle } from "../model/places";
+import { updatePreferences, usePreferences } from "../hooks/preferences";
 import { SavedCities } from "./saved-cities";
-import type { Place } from "./types";
-import { useLocalizedPlaces } from "./use-localized-places";
-import { useWeather } from "./use-weather";
+import type { Place } from "../model/types";
+import { useLocalizedPlaces } from "../hooks/use-localized-places";
+import { useSharedPlace } from "../hooks/use-shared-place";
+import { useWeather } from "../hooks/use-weather";
 import { WeatherDetails } from "./weather-details";
 
 const selectPlace = (place: Place) =>
@@ -52,6 +65,7 @@ export function WeatherDashboard() {
   const ts = useTranslations("saved");
   const preferences = usePreferences();
   useLocalizedPlaces(preferences, locale);
+  useSharedPlace(preferences, locale);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<"denied" | "unavailable" | null>(
     null,
@@ -63,7 +77,10 @@ export function WeatherDashboard() {
   const { report, loading, error, reload } = useWeather(place);
   const format = useWeatherFormat(unit, report?.timezone);
 
-  const nameOf = (item: Place) => item.name || tl("current");
+  const nameOf = (item: Place) => placeLabel(item, tl("current"));
+  const sky = report ? getCondition(report.current.code, report.current.isDay).sky : null;
+  const hero = sky && report ? skyTheme(sky, report.current.isDay) : null;
+  const heroButton = hero?.button ?? "";
   const isSaved = !!place && saved.some((item) => placeKey(item) === placeKey(place));
   const nextUnit = unit === "celsius" ? "fahrenheit" : "celsius";
   const unitLabel = t("unit", { unit: nextUnit === "celsius" ? "°C" : "°F" });
@@ -97,7 +114,9 @@ export function WeatherDashboard() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
+    <>
+      {sky && report && <Atmosphere sky={sky} isDay={report.current.isDay} />}
+    <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 text-base font-bold sm:text-lg">
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-fg">
@@ -169,6 +188,7 @@ export function WeatherDashboard() {
               format={format}
               actions={
                 <>
+                <CopyLinkButton className={heroButton} />
                 <button
                   type="button"
                   onClick={() => (isSaved ? removePlace(place) : savePlace(place))}
@@ -177,7 +197,7 @@ export function WeatherDashboard() {
                   className={heroButton}
                 >
                   <Star
-                    className={`size-4 ${isSaved ? "fill-amber-300 text-amber-300" : ""}`}
+                    className={`size-4 ${isSaved ? "fill-current" : ""}`}
                     aria-hidden="true"
                   />
                   {ts(isSaved ? "savedLabel" : "saveLabel")}
@@ -230,11 +250,48 @@ export function WeatherDashboard() {
         </a>
       </footer>
     </div>
+    </>
   );
 }
 
-const heroButton =
-  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/15 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/25 focus-visible:outline-white disabled:opacity-60";
+function CopyLinkButton({ className }: { className: string }) {
+  const t = useTranslations("weather");
+  const canCopy = useSyncExternalStore(
+    noClipboardSubscribe,
+    clipboardAvailable,
+    clipboardUnavailable,
+  );
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  if (!canCopy) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void copyCurrentLink().then(
+          () => setCopied(true),
+          () => {},
+        );
+      }}
+      aria-label={copied ? t("copied") : t("copyLink")}
+      title={copied ? t("copied") : t("copyLink")}
+      className={className}
+    >
+      {copied ? (
+        <Check className="size-4" aria-hidden="true" />
+      ) : (
+        <Link2 className="size-4" aria-hidden="true" />
+      )}
+    </button>
+  );
+}
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("weather");

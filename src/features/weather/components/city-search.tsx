@@ -4,9 +4,9 @@ import { LoaderCircle, MapPin, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Locale } from "@/i18n/routing";
-import { fetchPlaces } from "./client";
-import { placeSubtitle } from "./places";
-import type { Place } from "./types";
+import { fetchPlaces } from "../api/client";
+import { placeSubtitle } from "../model/places";
+import type { Place } from "../model/types";
 
 type SearchResult = { query: string; places: Place[] | null };
 
