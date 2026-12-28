@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { getCondition } from "./conditions";
+import { getCondition } from "../model/conditions";
 
 export function ConditionIcon({
   code,

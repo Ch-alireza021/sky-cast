@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import type { Locale } from "@/i18n/routing";
-import { localizePlace } from "./client";
-import { placeKey } from "./places";
+import { localizePlace } from "../api/client";
+import { placeKey } from "../model/places";
 import { updatePreferences, type Preferences } from "./preferences";
 
 /** Refreshes stored place names when the interface language changes. */

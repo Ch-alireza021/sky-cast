@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/routing";
-import type { Place, WeatherReport } from "./types";
+import type { Place, WeatherReport } from "../model/types";
 
 async function request<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });

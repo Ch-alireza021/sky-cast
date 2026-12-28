@@ -3,9 +3,9 @@
 import { Star, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
-import { placeKey, placeSubtitle } from "./places";
+import { placeKey, placeSubtitle } from "../model/places";
 import { Section } from "./section";
-import type { Place } from "./types";
+import type { Place } from "../model/types";
 
 export function SavedCities({
   places,

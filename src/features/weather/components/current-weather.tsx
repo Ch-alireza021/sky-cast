@@ -1,47 +1,15 @@
 "use client";
 
-import {
-  MapPin,
-  Shirt,
-  Smile,
-  Snowflake,
-  Sun,
-  Umbrella,
-  Wind,
-  type LucideIcon,
-} from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { dailyAdvice, type AdviceKey } from "./advice";
+import { dailyAdvice } from "../model/advice";
+import { adviceIcons } from "./advice-icons";
 import { ConditionIcon } from "./condition-icon";
-import { getCondition, type Sky } from "./conditions";
-import type { WeatherFormat } from "./format";
-import type { WeatherReport } from "./types";
-
-const adviceIcons: Record<AdviceKey, LucideIcon> = {
-  umbrella: Umbrella,
-  snow: Snowflake,
-  sunscreen: Sun,
-  coat: Shirt,
-  wind: Wind,
-  pleasant: Smile,
-};
-
-const daySkies: Record<Sky, string> = {
-  clear: "from-sky-700 via-blue-700 to-indigo-800",
-  cloudy: "from-slate-600 via-slate-700 to-slate-800",
-  rain: "from-blue-800 via-slate-700 to-slate-900",
-  snow: "from-cyan-800 via-sky-800 to-slate-800",
-  storm: "from-indigo-900 via-slate-800 to-slate-950",
-};
-
-const nightSkies: Record<Sky, string> = {
-  clear: "from-indigo-950 via-blue-950 to-slate-950",
-  cloudy: "from-slate-800 via-slate-900 to-slate-950",
-  rain: "from-blue-950 via-slate-900 to-slate-950",
-  snow: "from-slate-700 via-slate-800 to-slate-950",
-  storm: "from-violet-950 via-slate-900 to-slate-950",
-};
+import { getCondition } from "../model/conditions";
+import type { WeatherFormat } from "../hooks/format";
+import { skyGradient } from "../model/sky-theme";
+import type { WeatherReport } from "../model/types";
 
 export function CurrentWeather({
   name,
@@ -61,7 +29,7 @@ export function CurrentWeather({
   const ta = useTranslations("advice");
   const { current, daily } = report;
   const condition = getCondition(current.code, current.isDay);
-  const sky = (current.isDay ? daySkies : nightSkies)[condition.sky];
+  const sky = skyGradient(condition.sky, current.isDay);
   const today = daily[0];
   const advice = dailyAdvice(report);
   const AdviceIcon = adviceIcons[advice];

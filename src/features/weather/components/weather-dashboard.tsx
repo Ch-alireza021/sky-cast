@@ -13,25 +13,32 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { LanguageSwitcher } from "@/components/language-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSwitcher } from "@/features/locale/language-switcher";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
 import type { Locale } from "@/i18n/routing";
 import { AirQuality } from "./air-quality";
 import { Atmosphere } from "./atmosphere";
 import { CitySearch } from "./city-search";
-import { reverseGeocode } from "./client";
-import { getCondition } from "./conditions";
+import {
+  clipboardAvailable,
+  clipboardUnavailable,
+  copyCurrentLink,
+  noClipboardSubscribe,
+} from "../model/clipboard";
+import { reverseGeocode } from "../api/client";
+import { getCondition } from "../model/conditions";
 import { CurrentWeather } from "./current-weather";
 import { DailyForecast } from "./daily-forecast";
-import { useWeatherFormat } from "./format";
+import { useWeatherFormat } from "../hooks/format";
 import { HourlyForecast } from "./hourly-forecast";
-import { defaultPlace, placeKey, placeSubtitle } from "./places";
-import { updatePreferences, usePreferences } from "./preferences";
+import { placeLabel } from "../model/place-label";
+import { defaultPlace, placeKey, placeSubtitle } from "../model/places";
+import { updatePreferences, usePreferences } from "../hooks/preferences";
 import { SavedCities } from "./saved-cities";
-import type { Place } from "./types";
-import { useLocalizedPlaces } from "./use-localized-places";
-import { useSharedPlace } from "./use-shared-place";
-import { useWeather } from "./use-weather";
+import type { Place } from "../model/types";
+import { useLocalizedPlaces } from "../hooks/use-localized-places";
+import { useSharedPlace } from "../hooks/use-shared-place";
+import { useWeather } from "../hooks/use-weather";
 import { WeatherDetails } from "./weather-details";
 
 const selectPlace = (place: Place) =>
@@ -69,11 +76,7 @@ export function WeatherDashboard() {
   const { report, loading, error, reload } = useWeather(place);
   const format = useWeatherFormat(unit, report?.timezone);
 
-  const nameOf = (item: Place) =>
-    item.name ||
-    (item.id == null
-      ? tl("current")
-      : `${item.latitude.toFixed(2)}, ${item.longitude.toFixed(2)}`);
+  const nameOf = (item: Place) => placeLabel(item, tl("current"));
   const sky = report ? getCondition(report.current.code, report.current.isDay).sky : null;
   const isSaved = !!place && saved.some((item) => placeKey(item) === placeKey(place));
   const nextUnit = unit === "celsius" ? "fahrenheit" : "celsius";
@@ -110,7 +113,7 @@ export function WeatherDashboard() {
   return (
     <>
       {sky && report && <Atmosphere sky={sky} isDay={report.current.isDay} />}
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
+    <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
       <header className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2 text-base font-bold sm:text-lg">
           <span className="grid size-10 place-items-center rounded-xl bg-accent text-accent-fg">
@@ -248,10 +251,6 @@ export function WeatherDashboard() {
   );
 }
 
-const noClipboardSubscribe = () => () => {};
-const clipboardAvailable = () => typeof navigator.clipboard?.writeText === "function";
-const clipboardUnavailable = () => false;
-
 function CopyLinkButton() {
   const t = useTranslations("weather");
   const canCopy = useSyncExternalStore(
@@ -273,7 +272,7 @@ function CopyLinkButton() {
     <button
       type="button"
       onClick={() => {
-        void navigator.clipboard.writeText(window.location.href).then(
+        void copyCurrentLink().then(
           () => setCopied(true),
           () => {},
         );

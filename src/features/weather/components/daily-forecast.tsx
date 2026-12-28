@@ -3,9 +3,10 @@
 import { CalendarDays } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConditionIcon } from "./condition-icon";
-import type { WeatherFormat } from "./format";
+import { dailyRangeBar, dailyRangeScale } from "../model/daily-range";
+import type { WeatherFormat } from "../hooks/format";
 import { Section } from "./section";
-import type { DailyForecast as Day } from "./types";
+import type { DailyForecast as Day } from "../model/types";
 
 export function DailyForecast({
   days,
@@ -15,9 +16,7 @@ export function DailyForecast({
   format: WeatherFormat;
 }) {
   const t = useTranslations("weather");
-  const low = Math.min(...days.map((day) => day.min));
-  const high = Math.max(...days.map((day) => day.max));
-  const span = Math.max(high - low, 1);
+  const scale = dailyRangeScale(days);
 
   return (
     <Section title={t("daily")} icon={CalendarDays}>
@@ -52,10 +51,7 @@ export function DailyForecast({
                 >
                   <div
                     className="absolute inset-y-0 min-w-1.5 rounded-full bg-linear-to-r from-sky-400 to-amber-400 rtl:bg-linear-to-l"
-                    style={{
-                      insetInlineStart: `${((day.min - low) / span) * 100}%`,
-                      width: `${((day.max - day.min) / span) * 100}%`,
-                    }}
+                    style={dailyRangeBar(day, scale)}
                   />
                 </div>
                 <span className="w-9 font-semibold">{format.temp(day.max)}</span>

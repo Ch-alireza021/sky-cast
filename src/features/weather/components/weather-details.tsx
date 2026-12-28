@@ -15,9 +15,9 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { uvLevel, windDirection } from "./conditions";
-import type { WeatherFormat } from "./format";
-import type { WeatherReport } from "./types";
+import { uvLevel, windDirection } from "../model/conditions";
+import type { WeatherFormat } from "../hooks/format";
+import type { WeatherReport } from "../model/types";
 
 function Detail({
   label,

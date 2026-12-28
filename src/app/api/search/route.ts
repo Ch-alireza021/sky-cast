@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { hasLocale } from "next-intl";
-import { getPlace, searchPlaces } from "@/features/weather/api";
+import { getPlace, searchPlaces } from "@/features/weather/api/forecast";
 import { routing } from "@/i18n/routing";
 
 export async function GET(request: NextRequest) {

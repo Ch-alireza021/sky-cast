@@ -1,6 +1,6 @@
 import "server-only";
 import type { Locale } from "@/i18n/routing";
-import type { AirQuality, Place, WeatherReport } from "./types";
+import type { AirQuality, Place, WeatherReport } from "../model/types";
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";

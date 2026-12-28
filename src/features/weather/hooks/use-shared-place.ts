@@ -4,16 +4,16 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { resolveSharedPlace } from "./client";
+import { resolveSharedPlace } from "../api/client";
 import {
   coordsClose,
   placeFromSearch,
   placeQuery,
   queryMatchesPlace,
-} from "./place-url";
-import { defaultPlace, placeKey } from "./places";
+} from "../model/place-url";
+import { defaultPlace } from "../model/places";
 import { updatePreferences, type Preferences } from "./preferences";
-import type { Place } from "./types";
+import type { Place } from "../model/types";
 
 function readyMatch(selected: Place | null, shared: Place, locale: Locale) {
   return (
@@ -31,7 +31,7 @@ export function useSharedPlace(preferences: Preferences | null, locale: Locale) 
   const router = useRouter();
   const query = searchParams.toString();
   const seenQuery = useRef<string | null>(null);
-  const seenKey = useRef<string | null>(null);
+  const seenPlace = useRef<Place | null>(null);
   const request = useRef(0);
   const published = useRef<string | null>(null);
   const applying = useRef<string | null>(null);
@@ -40,12 +40,15 @@ export function useSharedPlace(preferences: Preferences | null, locale: Locale) 
     if (!preferences) return;
 
     const selected = preferences.selected;
-    const key = selected ? `${placeKey(selected)}:${selected.locale}:${selected.name}` : "";
     const shared = placeFromSearch(query, locale);
     const desired = selected ?? defaultPlace(locale);
     const first = seenQuery.current === null;
     const queryChanged = !first && seenQuery.current !== query;
-    const selectionChanged = !first && seenKey.current !== key;
+    const selectionMoved =
+      !first &&
+      !!selected &&
+      !!seenPlace.current &&
+      !coordsClose(selected, seenPlace.current);
 
     const publish = (place: Place) => {
       const live = window.location.search.slice(1);
@@ -53,14 +56,14 @@ export function useSharedPlace(preferences: Preferences | null, locale: Locale) 
       if (
         liveShared &&
         !queryMatchesPlace(live, place) &&
-        !selectionChanged
+        !selectionMoved
       ) {
         return;
       }
 
       const next = placeQuery(place);
       const serialized = new URLSearchParams(next).toString();
-      seenKey.current = `${placeKey(place)}:${place.locale}:${place.name}`;
+      seenPlace.current = place;
       if (queryMatchesPlace(query, place)) {
         seenQuery.current = query;
         published.current = serialized;
@@ -89,7 +92,7 @@ export function useSharedPlace(preferences: Preferences | null, locale: Locale) 
           if (request.current !== token) return;
           applying.current = null;
           seenQuery.current = query;
-          seenKey.current = `${placeKey(resolved)}:${resolved.locale}:${resolved.name}`;
+          seenPlace.current = resolved;
           updatePreferences((current) => {
             const currentSelected = current.selected;
             if (
@@ -114,11 +117,11 @@ export function useSharedPlace(preferences: Preferences | null, locale: Locale) 
     const urlWins =
       !!shared &&
       !readyMatch(selected, shared, locale) &&
-      (first || (queryChanged && !selectionChanged));
+      (first || queryChanged || applying.current === query);
 
     if (urlWins && shared) {
       seenQuery.current = query;
-      seenKey.current = key;
+      if (selected) seenPlace.current = selected;
       if (applying.current !== query) {
         applying.current = query;
         applyShared(shared);
@@ -126,10 +129,10 @@ export function useSharedPlace(preferences: Preferences | null, locale: Locale) 
       return;
     }
 
-    if (applying.current && !selectionChanged) return;
+    if (applying.current === query && !selectionMoved) return;
 
     applying.current = null;
-    if (selectionChanged) request.current += 1;
+    if (selectionMoved) request.current += 1;
     publish(desired);
   }, [locale, pathname, preferences, query, router]);
 }

@@ -3,57 +3,43 @@
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConditionIcon } from "./condition-icon";
-import type { WeatherFormat } from "./format";
+import type { WeatherFormat } from "../hooks/format";
+import { buildHourlyChart, hourlyTemperatureRange } from "../model/hourly-chart";
 import { Section } from "./section";
-import type { HourlyForecast as Hour, WeatherReport } from "./types";
+import type { WeatherReport } from "../model/types";
 
 function TemperatureChart({
   hours,
   nowTemperature,
   label,
 }: {
-  hours: Hour[];
+  hours: WeatherReport["hourly"];
   nowTemperature: number;
   label: string;
 }) {
-  if (hours.length < 2) return null;
-
-  const temps = hours.map((hour, index) =>
-    index === 0 ? nowTemperature : hour.temperature,
-  );
-  const low = Math.min(...temps);
-  const high = Math.max(...temps);
-  const span = Math.max(high - low, 1);
-  const top = 10;
-  const bottom = 72;
-  const x = (index: number) => index + 0.5;
-  const y = (temp: number) => top + (1 - (temp - low) / span) * (bottom - top);
-  const points = temps.map((temp, index) => `${x(index)},${y(temp)}`).join(" ");
+  const chart = buildHourlyChart(hours, nowTemperature);
+  if (!chart) return null;
 
   return (
     <svg
-      viewBox={`0 0 ${hours.length} 100`}
+      viewBox={chart.viewBox}
       preserveAspectRatio="none"
       className="mb-4 h-16 w-full text-accent"
       role="img"
       aria-label={label}
     >
-      {hours.map((hour, index) => {
-        const chance = hour.precipitationChance ?? 0;
-        if (chance < 30) return null;
-        return (
-          <rect
-            key={hour.time}
-            x={index}
-            y={86}
-            width={1}
-            height={6}
-            className="fill-sky-400/55"
-          />
-        );
-      })}
+      {chart.rainMarks.map((mark) => (
+        <rect
+          key={mark.time}
+          x={mark.x}
+          y={86}
+          width={1}
+          height={6}
+          className="fill-sky-400/55"
+        />
+      ))}
       <polyline
-        points={points}
+        points={chart.points}
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -62,10 +48,10 @@ function TemperatureChart({
         vectorEffect="non-scaling-stroke"
       />
       <line
-        x1={x(0)}
-        x2={x(0)}
-        y1={y(temps[0]) - 7}
-        y2={y(temps[0]) + 7}
+        x1={chart.nowX}
+        x2={chart.nowX}
+        y1={chart.nowY - 7}
+        y2={chart.nowY + 7}
         stroke="currentColor"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
@@ -83,11 +69,7 @@ export function HourlyForecast({
 }) {
   const t = useTranslations("weather");
   const { current } = report;
-  const temps = report.hourly.map((hour, index) =>
-    index === 0 ? current.temperature : hour.temperature,
-  );
-  const low = temps.length ? Math.min(...temps) : current.temperature;
-  const high = temps.length ? Math.max(...temps) : current.temperature;
+  const { low, high } = hourlyTemperatureRange(report.hourly, current.temperature);
 
   return (
     <Section title={t("hourly")} icon={Clock}>

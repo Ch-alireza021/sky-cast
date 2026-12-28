@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { getWeather } from "@/features/weather/api";
+import { getWeather } from "@/features/weather/api/forecast";
 
 function parseCoordinate(raw: string | null, limit: number) {
   if (!raw?.trim()) return null;

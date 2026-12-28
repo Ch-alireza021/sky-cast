@@ -178,51 +178,133 @@ html.dark .atmosphere[data-sky="storm"] {
 
 .atmosphere-rain span,
 .atmosphere-snow span,
-.atmosphere-stars span {
+.atmosphere-stars span,
+.atmosphere-clouds span {
   position: absolute;
 }
 
 .atmosphere-rain span {
-  top: -20%;
-  width: 1px;
-  height: 16%;
-  background: linear-gradient(to bottom, transparent, rgb(56 189 248 / 75%));
-  animation: weather-fall 1.5s linear infinite;
+  top: -12%;
+  width: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgb(3 105 161 / 70%));
+  animation-name: weather-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+html.dark .atmosphere-rain span {
+  background: linear-gradient(to bottom, transparent, rgb(186 230 253 / 80%));
 }
 
 .atmosphere-rain.is-storm span {
-  animation-duration: 0.85s;
-  background: linear-gradient(to bottom, transparent, rgb(196 181 253 / 80%));
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, rgb(109 40 217 / 65%));
+}
+
+html.dark .atmosphere-rain.is-storm span {
+  background: linear-gradient(to bottom, transparent, rgb(221 214 254 / 85%));
 }
 
 .atmosphere-snow span {
   top: -8%;
-  width: 6px;
-  height: 6px;
   border-radius: 999px;
-  background: rgb(100 116 139 / 55%);
-  animation: weather-fall 7s linear infinite;
-}
-
-html.dark .atmosphere-snow span {
-  background: rgb(226 232 240 / 75%);
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 0 6px rgb(148 163 184 / 55%);
+  animation-name: weather-snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 
 .atmosphere-stars span {
-  width: 2px;
-  height: 2px;
   border-radius: 999px;
-  background: rgb(224 231 255 / 90%);
-  animation: weather-twinkle 2.8s ease-in-out infinite;
+  background: rgb(30 58 138 / 80%);
+  animation:
+    weather-twinkle 2.6s ease-in-out infinite,
+    weather-drift 18s ease-in-out infinite alternate;
+}
+
+html.dark .atmosphere-stars span {
+  background: rgb(224 231 255 / 95%);
+  box-shadow: 0 0 6px rgb(191 219 254 / 80%);
+}
+
+.atmosphere-moon {
+  position: absolute;
+  top: 4.5rem;
+  inset-inline-end: 8%;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: #f8fafc;
+  box-shadow:
+    0 0 24px rgb(191 219 254 / 70%),
+    inset -12px -4px 0 #dbeafe;
+  animation: weather-drift 22s ease-in-out infinite alternate;
+}
+
+.atmosphere-clouds span {
+  height: 4.5rem;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 28%);
+  filter: blur(2px);
+  animation: weather-cloud 28s linear infinite;
+}
+
+.atmosphere-clouds span:nth-child(1) {
+  top: 12%;
+  width: 11rem;
+  inset-inline-start: -8%;
+}
+
+.atmosphere-clouds span:nth-child(2) {
+  top: 28%;
+  width: 8rem;
+  inset-inline-start: 40%;
+  animation-duration: 36s;
+  animation-delay: -8s;
+}
+
+.atmosphere-clouds span:nth-child(3) {
+  top: 8%;
+  width: 14rem;
+  inset-inline-start: 70%;
+  animation-duration: 42s;
+  animation-delay: -16s;
+}
+
+html.dark .atmosphere-clouds span {
+  background: rgb(148 163 184 / 16%);
+}
+
+.atmosphere-snowman {
+  position: absolute;
+  bottom: 1.25rem;
+  inset-inline-start: 1rem;
+  width: 6.5rem;
+  height: auto;
+  animation: weather-bob 3.6s ease-in-out infinite;
 }
 }
 
 @keyframes weather-fall {
   from {
-    transform: translateY(-10vh);
+    transform: translate3d(0, -12vh, 0);
   }
   to {
-    transform: translateY(110vh);
+    transform: translate3d(-8px, 112vh, 0);
+  }
+}
+
+@keyframes weather-snow {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  50% {
+    transform: translate3d(16px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-12px, 112vh, 0);
   }
 }
 
@@ -236,6 +318,34 @@ html.dark .atmosphere-snow span {
   }
 }
 
+@keyframes weather-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-22px, 10px, 0);
+  }
+}
+
+@keyframes weather-cloud {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(18vw, 0, 0);
+  }
+}
+
+@keyframes weather-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -244,6 +354,15 @@ html.dark .atmosphere-snow span {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .atmosphere-rain,
+  .atmosphere-snow,
+  .atmosphere-stars,
+  .atmosphere-clouds,
+  .atmosphere-moon,
+  .atmosphere-snowman {
+    animation: none;
   }
 
   .atmosphere-rain,
