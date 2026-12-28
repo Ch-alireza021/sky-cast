@@ -54,6 +54,7 @@ export function Atmosphere({ sky, isDay }: { sky: Sky; isDay: boolean }) {
           <Snowman />
         </>
       )}
+      {scene.sun && <div className="atmosphere-sun" />}
       {scene.night && (
         <>
           <div className="atmosphere-moon" />

@@ -32,6 +32,7 @@ export type AtmosphereScene = {
   snow: SnowFlake[] | null;
   clouds: boolean;
   night: boolean;
+  sun: boolean;
 };
 
 const rainDrops: RainDrop[] = Array.from({ length: 42 }, (_, index) => {
@@ -91,5 +92,6 @@ export function createAtmosphereScene(sky: Sky, isDay: boolean): AtmosphereScene
     snow: sky === "snow" ? snowFlakes : null,
     clouds: sky === "cloudy",
     night: !isDay,
+    sun: isDay && sky === "clear",
   };
 }

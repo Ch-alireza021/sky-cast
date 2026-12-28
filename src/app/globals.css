@@ -122,50 +122,82 @@ body {
 }
 
 .atmosphere[data-sky="clear"][data-day="day"] {
-  --sky-glow: rgb(125 211 252 / 55%);
+  --sky-glow: rgb(251 191 36 / 58%);
 }
 
 .atmosphere[data-sky="clear"][data-day="night"] {
   --sky-glow: rgb(99 102 241 / 32%);
 }
 
-.atmosphere[data-sky="cloudy"] {
-  --sky-glow: rgb(148 163 184 / 42%);
+.atmosphere[data-sky="cloudy"][data-day="day"] {
+  --sky-glow: rgb(186 210 230 / 55%);
 }
 
-.atmosphere[data-sky="rain"] {
-  --sky-glow: rgb(56 189 248 / 38%);
+.atmosphere[data-sky="cloudy"][data-day="night"] {
+  --sky-glow: rgb(71 85 105 / 42%);
 }
 
-.atmosphere[data-sky="snow"] {
-  --sky-glow: rgb(186 230 253 / 75%);
+.atmosphere[data-sky="rain"][data-day="day"] {
+  --sky-glow: rgb(56 189 248 / 42%);
 }
 
-.atmosphere[data-sky="storm"] {
-  --sky-glow: rgb(109 40 217 / 30%);
+.atmosphere[data-sky="rain"][data-day="night"] {
+  --sky-glow: rgb(30 64 175 / 40%);
+}
+
+.atmosphere[data-sky="snow"][data-day="day"] {
+  --sky-glow: rgb(186 230 253 / 78%);
+}
+
+.atmosphere[data-sky="snow"][data-day="night"] {
+  --sky-glow: rgb(148 163 184 / 32%);
+}
+
+.atmosphere[data-sky="storm"][data-day="day"] {
+  --sky-glow: rgb(109 40 217 / 34%);
+}
+
+.atmosphere[data-sky="storm"][data-day="night"] {
+  --sky-glow: rgb(76 29 149 / 42%);
 }
 
 html.dark .atmosphere[data-sky="clear"][data-day="day"] {
-  --sky-glow: rgb(14 116 144 / 55%);
+  --sky-glow: rgb(245 158 11 / 42%);
 }
 
 html.dark .atmosphere[data-sky="clear"][data-day="night"] {
   --sky-glow: rgb(49 46 129 / 60%);
 }
 
-html.dark .atmosphere[data-sky="cloudy"] {
+html.dark .atmosphere[data-sky="cloudy"][data-day="day"] {
+  --sky-glow: rgb(100 116 139 / 48%);
+}
+
+html.dark .atmosphere[data-sky="cloudy"][data-day="night"] {
   --sky-glow: rgb(51 65 85 / 55%);
 }
 
-html.dark .atmosphere[data-sky="rain"] {
+html.dark .atmosphere[data-sky="rain"][data-day="day"] {
+  --sky-glow: rgb(14 116 144 / 50%);
+}
+
+html.dark .atmosphere[data-sky="rain"][data-day="night"] {
   --sky-glow: rgb(30 58 138 / 55%);
 }
 
-html.dark .atmosphere[data-sky="snow"] {
+html.dark .atmosphere[data-sky="snow"][data-day="day"] {
+  --sky-glow: rgb(125 211 252 / 32%);
+}
+
+html.dark .atmosphere[data-sky="snow"][data-day="night"] {
   --sky-glow: rgb(148 163 184 / 28%);
 }
 
-html.dark .atmosphere[data-sky="storm"] {
+html.dark .atmosphere[data-sky="storm"][data-day="day"] {
+  --sky-glow: rgb(91 33 182 / 48%);
+}
+
+html.dark .atmosphere[data-sky="storm"][data-day="night"] {
   --sky-glow: rgb(76 29 149 / 55%);
 }
 
@@ -229,18 +261,29 @@ html.dark .atmosphere-stars span {
   box-shadow: 0 0 6px rgb(191 219 254 / 80%);
 }
 
+.atmosphere-sun,
 .atmosphere-moon {
   position: absolute;
   top: 4.5rem;
   inset-inline-end: 8%;
+  border-radius: 999px;
+  animation: weather-drift 22s ease-in-out infinite alternate;
+}
+
+.atmosphere-sun {
+  width: 5rem;
+  height: 5rem;
+  background: radial-gradient(circle at 35% 32%, #fef9c3, #fbbf24 52%, #f59e0b);
+  box-shadow: 0 0 42px rgb(251 191 36 / 72%);
+}
+
+.atmosphere-moon {
   width: 4.5rem;
   height: 4.5rem;
-  border-radius: 999px;
   background: #f8fafc;
   box-shadow:
     0 0 24px rgb(191 219 254 / 70%),
     inset -12px -4px 0 #dbeafe;
-  animation: weather-drift 22s ease-in-out infinite alternate;
 }
 
 .atmosphere-clouds span {
@@ -249,6 +292,14 @@ html.dark .atmosphere-stars span {
   background: rgb(148 163 184 / 28%);
   filter: blur(2px);
   animation: weather-cloud 28s linear infinite;
+}
+
+.atmosphere[data-day="day"] .atmosphere-clouds span {
+  background: rgb(255 255 255 / 55%);
+}
+
+.atmosphere[data-day="night"] .atmosphere-clouds span {
+  background: rgb(148 163 184 / 18%);
 }
 
 .atmosphere-clouds span:nth-child(1) {
@@ -271,6 +322,10 @@ html.dark .atmosphere-stars span {
   inset-inline-start: 70%;
   animation-duration: 42s;
   animation-delay: -16s;
+}
+
+html.dark .atmosphere[data-day="day"] .atmosphere-clouds span {
+  background: rgb(226 232 240 / 22%);
 }
 
 html.dark .atmosphere-clouds span {
@@ -361,6 +416,7 @@ html.dark .atmosphere-clouds span {
   .atmosphere-stars,
   .atmosphere-clouds,
   .atmosphere-moon,
+  .atmosphere-sun,
   .atmosphere-snowman {
     animation: none;
   }

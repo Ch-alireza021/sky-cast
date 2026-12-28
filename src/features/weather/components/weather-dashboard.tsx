@@ -27,6 +27,7 @@ import {
 } from "../model/clipboard";
 import { reverseGeocode } from "../api/client";
 import { getCondition } from "../model/conditions";
+import { skyTheme } from "../model/sky-theme";
 import { CurrentWeather } from "./current-weather";
 import { DailyForecast } from "./daily-forecast";
 import { useWeatherFormat } from "../hooks/format";
@@ -78,6 +79,8 @@ export function WeatherDashboard() {
 
   const nameOf = (item: Place) => placeLabel(item, tl("current"));
   const sky = report ? getCondition(report.current.code, report.current.isDay).sky : null;
+  const hero = sky && report ? skyTheme(sky, report.current.isDay) : null;
+  const heroButton = hero?.button ?? "";
   const isSaved = !!place && saved.some((item) => placeKey(item) === placeKey(place));
   const nextUnit = unit === "celsius" ? "fahrenheit" : "celsius";
   const unitLabel = t("unit", { unit: nextUnit === "celsius" ? "°C" : "°F" });
@@ -185,7 +188,7 @@ export function WeatherDashboard() {
               format={format}
               actions={
                 <>
-                <CopyLinkButton />
+                <CopyLinkButton className={heroButton} />
                 <button
                   type="button"
                   onClick={() => (isSaved ? removePlace(place) : savePlace(place))}
@@ -194,7 +197,7 @@ export function WeatherDashboard() {
                   className={heroButton}
                 >
                   <Star
-                    className={`size-4 ${isSaved ? "fill-amber-300 text-amber-300" : ""}`}
+                    className={`size-4 ${isSaved ? "fill-current" : ""}`}
                     aria-hidden="true"
                   />
                   {ts(isSaved ? "savedLabel" : "saveLabel")}
@@ -251,7 +254,7 @@ export function WeatherDashboard() {
   );
 }
 
-function CopyLinkButton() {
+function CopyLinkButton({ className }: { className: string }) {
   const t = useTranslations("weather");
   const canCopy = useSyncExternalStore(
     noClipboardSubscribe,
@@ -279,7 +282,7 @@ function CopyLinkButton() {
       }}
       aria-label={copied ? t("copied") : t("copyLink")}
       title={copied ? t("copied") : t("copyLink")}
-      className={heroButton}
+      className={className}
     >
       {copied ? (
         <Check className="size-4" aria-hidden="true" />
@@ -289,9 +292,6 @@ function CopyLinkButton() {
     </button>
   );
 }
-
-const heroButton =
-  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/15 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/25 focus-visible:outline-white disabled:opacity-60";
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("weather");
