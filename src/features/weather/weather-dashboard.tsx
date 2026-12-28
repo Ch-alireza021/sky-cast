@@ -1,26 +1,100 @@
 "use client";
 
-import { CloudSun, RefreshCw, TriangleAlert } from "lucide-react";
+import {
+  CloudSun,
+  LoaderCircle,
+  LocateFixed,
+  RefreshCw,
+  Star,
+  TriangleAlert,
+  X,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Locale } from "@/i18n/routing";
 import { AirQuality } from "./air-quality";
+import { CitySearch } from "./city-search";
+import { reverseGeocode } from "./client";
 import { CurrentWeather } from "./current-weather";
 import { DailyForecast } from "./daily-forecast";
 import { useWeatherFormat } from "./format";
 import { HourlyForecast } from "./hourly-forecast";
-import { defaultPlace, placeSubtitle } from "./places";
+import { defaultPlace, placeKey, placeSubtitle } from "./places";
+import { updatePreferences, usePreferences } from "./preferences";
+import { SavedCities } from "./saved-cities";
+import type { Place } from "./types";
+import { useLocalizedPlaces } from "./use-localized-places";
 import { useWeather } from "./use-weather";
 import { WeatherDetails } from "./weather-details";
+
+const selectPlace = (place: Place) =>
+  updatePreferences((current) => ({ ...current, selected: place }));
+
+const removePlace = (place: Place) =>
+  updatePreferences((current) => ({
+    ...current,
+    saved: current.saved.filter((item) => placeKey(item) !== placeKey(place)),
+  }));
+
+const savePlace = (place: Place) =>
+  updatePreferences((current) => ({
+    ...current,
+    saved: [place, ...current.saved.filter((item) => placeKey(item) !== placeKey(place))],
+  }));
 
 export function WeatherDashboard() {
   const locale = useLocale() as Locale;
   const t = useTranslations("weather");
   const tc = useTranslations("common");
-  const place = defaultPlace(locale);
+  const tl = useTranslations("location");
+  const ts = useTranslations("saved");
+  const preferences = usePreferences();
+  useLocalizedPlaces(preferences, locale);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<"denied" | "unavailable" | null>(
+    null,
+  );
+
+  const place = preferences ? (preferences.selected ?? defaultPlace(locale)) : null;
+  const unit = preferences?.unit ?? "celsius";
+  const saved = preferences?.saved ?? [];
   const { report, loading, error, reload } = useWeather(place);
-  const format = useWeatherFormat("celsius", report?.timezone);
+  const format = useWeatherFormat(unit, report?.timezone);
+
+  const nameOf = (item: Place) => item.name || tl("current");
+  const isSaved = !!place && saved.some((item) => placeKey(item) === placeKey(place));
+  const nextUnit = unit === "celsius" ? "fahrenheit" : "celsius";
+  const unitLabel = t("unit", { unit: nextUnit === "celsius" ? "°C" : "°F" });
+
+  const choose = (next: Place) => {
+    setLocationError(null);
+    selectPlace(next);
+  };
+
+  const locate = () => {
+    setLocationError(null);
+    if (!navigator.geolocation) {
+      setLocationError("unavailable");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        const found = await reverseGeocode(coords.latitude, coords.longitude, locale);
+        selectPlace(found);
+        setLocating(false);
+      },
+      (failure) => {
+        setLocationError(
+          failure.code === failure.PERMISSION_DENIED ? "denied" : "unavailable",
+        );
+        setLocating(false);
+      },
+      { timeout: 10_000, maximumAge: 300_000 },
+    );
+  };
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-6 px-4 py-5 sm:px-6">
@@ -31,25 +105,83 @@ export function WeatherDashboard() {
           </span>
           {tc("brand")}
         </div>
+        <div className="order-last flex w-full gap-2 lg:order-none lg:mx-4 lg:w-auto lg:flex-1">
+          <CitySearch locale={locale} onSelect={choose} />
+          <button
+            type="button"
+            onClick={locate}
+            disabled={locating}
+            aria-label={locating ? tl("locating") : tl("use")}
+            title={tl("use")}
+            className="control"
+          >
+            {locating ? (
+              <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <LocateFixed className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
         <div className="ms-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => updatePreferences((current) => ({ ...current, unit: nextUnit }))}
+            aria-label={unitLabel}
+            title={unitLabel}
+            className="control"
+            dir="ltr"
+          >
+            {unit === "celsius" ? "°C" : "°F"}
+          </button>
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </header>
 
       <main className="flex flex-1 flex-col gap-6" aria-busy={loading}>
+        {locationError && (
+          <div
+            role="alert"
+            className="card flex items-center gap-3 border-danger/40 px-4 py-3 text-sm"
+          >
+            <TriangleAlert className="size-4 shrink-0 text-danger" aria-hidden="true" />
+            <p className="flex-1">{tl(locationError)}</p>
+            <button
+              type="button"
+              onClick={() => setLocationError(null)}
+              aria-label={tl("dismiss")}
+              className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-surface-muted"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {error ? (
           <ErrorState onRetry={reload} />
-        ) : !report ? (
+        ) : !report || !place ? (
           <Skeleton label={t("loading")} />
         ) : (
           <>
             <CurrentWeather
-              name={place.name}
+              name={nameOf(place)}
               subtitle={placeSubtitle(place, locale)}
               report={report}
               format={format}
               actions={
+                <>
+                <button
+                  type="button"
+                  onClick={() => (isSaved ? removePlace(place) : savePlace(place))}
+                  aria-pressed={isSaved}
+                  title={ts(isSaved ? "remove" : "save", { city: nameOf(place) })}
+                  className={heroButton}
+                >
+                  <Star
+                    className={`size-4 ${isSaved ? "fill-amber-300 text-amber-300" : ""}`}
+                    aria-hidden="true"
+                  />
+                  {ts(isSaved ? "savedLabel" : "saveLabel")}
+                </button>
                 <button
                   type="button"
                   onClick={reload}
@@ -63,6 +195,7 @@ export function WeatherDashboard() {
                     aria-hidden="true"
                   />
                 </button>
+                </>
               }
             />
             <HourlyForecast report={report} format={format} />
@@ -70,6 +203,14 @@ export function WeatherDashboard() {
               <DailyForecast days={report.daily} format={format} />
               <div className="flex flex-col gap-6">
                 <AirQuality air={report.airQuality} format={format} />
+                <SavedCities
+                  places={saved}
+                  selected={place}
+                  locale={locale}
+                  nameOf={nameOf}
+                  onSelect={choose}
+                  onRemove={removePlace}
+                />
               </div>
             </div>
             <WeatherDetails report={report} format={format} />
