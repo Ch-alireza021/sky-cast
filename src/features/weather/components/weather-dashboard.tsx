@@ -61,6 +61,11 @@ const savePlace = (place: Place) =>
   }));
 
 export function WeatherDashboard() {
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
   const locale = useLocale() as Locale;
   const t = useTranslations("weather");
   const tc = useTranslations("common");
