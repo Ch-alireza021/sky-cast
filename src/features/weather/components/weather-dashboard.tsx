@@ -11,11 +11,13 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { LanguageSwitcher } from "@/features/locale/language-switcher";
 import { ThemeToggle } from "@/features/theme/theme-toggle";
 import type { Locale } from "@/i18n/routing";
+import { SITE_AUTHOR } from "@/lib/site";
 import { AirQuality } from "./air-quality";
 import { Atmosphere } from "./atmosphere";
 import { CitySearch } from "./city-search";
@@ -238,18 +240,29 @@ export function WeatherDashboard() {
         )}
       </main>
 
-      <footer className="flex flex-col items-center gap-1 py-2 text-center text-sm text-muted">
-        <p>
-          {t("designedBy")}{" "}
-          <a
-            href="https://www.linkedin.com/in/alireza-chizari-097aab44b/"
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-accent underline-offset-4 hover:underline"
-          >
-            {t("designer")}
-          </a>
-        </p>
+      <footer className="flex flex-col items-center gap-3 py-4 text-center text-muted">
+        <a
+          href={SITE_AUTHOR.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${t("designedBy")} ${t("designer")}`}
+          className="rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
+          <Image
+            src="/branding/chizari-light.png"
+            alt=""
+            width={608}
+            height={100}
+            className="h-auto w-44 sm:w-52 dark:hidden"
+          />
+          <Image
+            src="/branding/chizari-dark.png"
+            alt=""
+            width={608}
+            height={100}
+            className="hidden h-auto w-44 sm:w-52 dark:block"
+          />
+        </a>
         <p className="text-xs">
           {t("source")}{" "}
           <a
