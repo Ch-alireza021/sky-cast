@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ConditionIcon } from "./condition-icon";
@@ -68,16 +69,22 @@ export function HourlyForecast({
   format: WeatherFormat;
 }) {
   const t = useTranslations("weather");
+  const [rain, setRain] = useState(false);
   const { current } = report;
   const { low, high } = hourlyTemperatureRange(report.hourly, current.temperature);
 
   return (
     <Section title={t("hourly")} icon={Clock}>
-      <TemperatureChart
+      <button type="button" aria-pressed={rain} className="mb-2 rounded-lg bg-surface-muted px-3 py-1 text-sm" onClick={() => setRain(!rain)}>
+        {t("precipitation")} (%)
+      </button>
+      {rain ? <div className="mb-4 flex h-16 items-end gap-1" role="img" aria-label={t("precipitation")}>
+        {report.hourly.map(h => <div key={h.time} className="flex-1 rounded-t bg-sky-500" style={{ height: `${h.precipitationChance ?? 0}%` }} title={format.time(h.time)} />)}
+      </div> : <TemperatureChart
         hours={report.hourly}
         nowTemperature={current.temperature}
         label={t("chart", { low: format.temp(low), high: format.temp(high) })}
-      />
+      />}
       <ol
         className="scroll-row flex gap-2 overflow-x-auto pb-2"
         tabIndex={0}

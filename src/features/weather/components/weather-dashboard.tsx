@@ -31,6 +31,7 @@ import { reverseGeocode } from "../api/client";
 import { getCondition } from "../model/conditions";
 import { skyTheme } from "../model/sky-theme";
 import { CurrentWeather } from "./current-weather";
+import { Outlook } from "./outlook";
 import { DailyForecast } from "./daily-forecast";
 import { useWeatherFormat } from "../hooks/format";
 import { HourlyForecast } from "./hourly-forecast";
@@ -220,6 +221,7 @@ export function WeatherDashboard() {
                 </>
               }
             />
+            <Outlook report={report} format={format} city={nameOf(place)} />
             <HourlyForecast report={report} format={format} />
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
               <DailyForecast days={report.daily} format={format} />

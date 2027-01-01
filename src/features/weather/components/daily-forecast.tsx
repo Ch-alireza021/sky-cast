@@ -63,6 +63,12 @@ export function DailyForecast({
                 </div>
                 <span className="w-9 font-semibold">{format.temp(day.max)}</span>
               </div>
+              <details className="col-span-full text-xs text-muted">
+                <summary className="cursor-pointer">{t("details")}</summary>
+                <p className="mt-2">{t("sunrise")} {format.time(day.sunrise)} · {t("sunset")} {format.time(day.sunset)}
+                  {day.uvIndexMax != null && <> · {t("uv")} {format.number(day.uvIndexMax)}</>}
+                </p>
+              </details>
             </li>
           );
         })}

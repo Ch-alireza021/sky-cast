@@ -139,6 +139,7 @@ export async function getWeather(
         timezone: "auto",
         timeformat: "unixtime",
         forecast_days: 7,
+        past_days: 1,
         forecast_hours: 26,
         current: [
           "temperature_2m",
@@ -216,7 +217,8 @@ export async function getWeather(
       sunrise: daily.sunrise[i],
       sunset: daily.sunset[i],
       uvIndexMax: daily.uv_index_max[i] ?? null,
-    })),
+    })).slice(1),
+    yesterdayHigh: daily.temperature_2m_max[0] ?? null,
     airQuality,
   };
 }

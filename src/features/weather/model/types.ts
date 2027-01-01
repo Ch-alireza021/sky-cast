@@ -55,6 +55,7 @@ export type AirQuality = {
 
 export type WeatherReport = {
   timezone: string;
+  yesterdayHigh?: number | null;
   current: CurrentWeather;
   hourly: HourlyForecast[];
   daily: DailyForecast[];
